@@ -1,0 +1,43 @@
+{% macro pagination(paginate_obj, route) %}
+    <div class="container-fluid overflow-auto mb-3">
+        <nav>
+            
+            {% set params = request.args.to_dict() %}
+
+            <ul class="pagination justify-content-center">
+                
+                {# update dict for previous page#}
+                {# uses underscore variable to throwaway #}
+                {% set _ = params.update({'page': 1 if paginate_obj.page == 1 else paginate_obj.page - 1}) %}
+
+                {# use ** to spread kwargs #}
+                <li class="page-item"><a class="page-link link-ueccss" href="{{ url_for(route, **params) }}">&lsaquo;</a></li>
+                
+                {% for page in paginate_obj.iter_pages(right_current=3, left_edge=1, right_edge=1) %}
+                    
+                    {# update dict for each page#}
+                    {% set _ = params.update({'page': page}) %}
+                    
+                    {% if page %}
+                        {% if paginate_obj.page == page %}
+                            <li class="page-item"><a class="page-link link-light bg-ueccss" href="{{ url_for(route, **params) }}">{{page}}</a></li>
+
+                        {% else %}
+                            <li class="page-item"><a class="page-link link-ueccss" href="{{ url_for(route, **params) }}">{{page}}</a></li>
+
+                        {% endif %}
+
+                    {% else %}
+                        <li class="page-item"><i class="page-link link-ueccss bi bi-three-dots"></i></li>	
+                        
+                    {% endif %}
+
+                {% endfor %}
+                
+                {# update dict for next page #}
+                {% set _ = params.update({'page': paginate_obj.pages if paginate_obj.page == paginate_obj.pages else paginate_obj.page + 1}) %}
+                <li class="page-item"><a class="page-link link-ueccss" href="{{ url_for(route, **params) }}">&rsaquo;</a></li>
+            </ul>
+        </nav>
+    </div>
+{% endmacro %}

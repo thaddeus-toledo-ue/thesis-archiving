@@ -1,0 +1,795 @@
+<html>
+<head>
+    <style>
+        @page{
+            size: letter portrait;
+            @frame content_frame {
+                left: 1in;
+                top: 1in;
+                width: 6.5in;
+                height: 9.5in;
+            }
+        }
+
+        @page landscape{
+            size: letter landscape;
+            @frame content_frame {
+                left: 0.5in;
+                top: 0.5in;
+                width: 10in;
+                height: 7.5in;
+            }
+        }
+
+        table { 
+            -pdf-keep-with-next: true; 
+            -pdf-keep-in-frame-mode: shrink;
+        }
+
+        table.border, th, td {
+            border: 1px solid black;
+            border-collapse: collapse;
+        }
+
+        table.border0, th.border0, td.border0 {
+            border: none;
+        }
+
+        th, td {
+            padding: 2px;
+        }
+
+        div.page {-pdf-keep-in-frame-mode: shrink;}
+
+        .center {
+            text-align: center;
+        }
+        .my-0 {
+            margin-top: 0;
+            margin-bottom: 0;
+        }
+        .left {
+            text-align: left;
+        }
+
+        .h0 {
+            font-size: 1.75em;
+        }
+
+        .ind {
+            text-indent: 50px;
+        }
+
+        p {
+            font-size: 1.2em;
+        }
+
+        li {
+            font-size: 1.2em;
+        }
+
+        td.highlight {
+            background-color: yellow;
+        }
+
+    </style>
+<head>
+
+<body>
+    {% set legend_25 = legend_25.items()|sort(attribute='0', reverse=true) %}
+    {% set legend_30 = legend_30.items()|sort(attribute='0', reverse=true) %}
+    
+    {% set manu_legend = legend_25 if thesis.manuscript_rating.criteria.count() == 5 else legend_30 %}
+    {% set dev_legend = [] %}
+    
+    {% if thesis.quantitative_rating_developed_id %}
+        {% set dev_legend = legend_25 if thesis.developed_thesis_rating.criteria.count() == 5 else legend_30 %}
+    {% endif %}
+
+    <!-- 
+
+        approval sheet
+
+     -->
+    <div class="page">
+        <h1 class="center h0">APPROVAL SHEET</h1>
+        <h1 class="center">UNIVERSITY OF THE EAST - MANILA</h1>
+        <h1 class="center">COLLEGE OF COMPUTER STUDIES AND SYSTEMS (CCSS)</h1>
+            
+        <br>
+        <h1>TITLE OF THESIS:</h1>
+        <p class="ind">{{thesis.title}}</p>
+
+        <br>
+        <h1>RESEARCHERS:</h1>
+        {% for proponent in thesis.proponents %}
+            <p class="ind">{{proponent.full_name}}</p>
+        {% endfor %}
+
+        <br>
+        <h1 class="center">ENDORSEMENT</h1>
+        <p class="center">
+            In partial fulfillment of the requirements for the Degree of {{thesis.program.name}}, this thesis proposal has been reviewed and recommended for defense.
+        </p>
+
+        
+            <table class="border0" style="left: 150px;">
+                <tr>
+                    <td class="border0 center">
+                        (E-Signed by {{thesis.adviser.full_name}})
+                    </td>
+                    <td class="border0">
+                         
+                    </td>
+                </tr>
+                <tr>
+                    <th class="border0">
+                        <h1 style="margin-bottom: 0;">{{thesis.adviser.full_name}}</h1>
+                        <hr width="80%" style="margin-top: 0;">
+                    </th>
+                    <th class="border0">
+                        <h1 style="margin-bottom: 0;">{{date}}</h1>
+                        <hr width="80%" style="margin-top: 0;">
+                    </th>
+                </tr>
+                <tr>
+                    <th class="border0">
+                        <p style="margin-bottom: 0; font-weight:normal;">ADVISER</p>
+                    </th>
+                    <th class="border0">
+                        <p style="margin-bottom: 0; font-weight:normal;">DATE</p>
+                    </th>
+                </tr>
+            </table>
+            
+        
+        <br><br>
+        <hr style="border-top-style: dotted;">
+        
+        <br>
+        <br>
+        <h1 class="center">PANEL OF EVALUATORS</h1>
+        <h1 class="center">Rated by the Panel of Evaluators for Oral Defense <br> with a RATING of <u>{{defense_rating['rating']}} ({{defense_rating['words']|title}})</u>.</h1>
+
+        <br>
+        <br>
+        
+        <h1>Remarks:</h1>
+        <table class="border0" style="margin-left: 100px;">
+            <tr>
+                <td class="border0">
+                    <h1>[ {{ '✓' if thesis.qualitative_rating == 'PASSED' else '' }} ] PASSED</h1>
+                </td>
+                <td class="border0">
+                    <h1>[ {{ '✓' if thesis.qualitative_rating == 'REDEFENSE' else '' }} ] REDEFENSE</h1>
+                </td>
+            </tr>
+            <tr>
+                <td class="border0">
+                    <h1>[ {{ '✓' if thesis.qualitative_rating == 'CONDITIONAL PASS' else '' }} ] CONDITIONAL PASS</h1>
+                </td>
+                <td class="border0">
+                    <h1>[ {{ '✓' if thesis.qualitative_rating == 'FAILED' else '' }} ] FAILED</h1>
+                </td>
+            </tr>
+        </table>
+
+        <br><br>
+        <table class="border0">
+            <tr>
+                <td  class="border0 center" colspan="{{group.panelists.count() - 1}}">
+                    (E-Signed by {{group.chairman.full_name}})
+                </td>
+            </tr>
+            <tr>
+                <th class="border0" colspan="{{group.panelists.count() - 1}}">
+                    <h1 style="margin-bottom: 0;">{{group.chairman.full_name}}</h1>
+                    <hr width="30%" style="margin: 0;">
+                    <p style="margin: 0; font-weight:normal;">CHAIRMAN</p>
+                </th>
+            </tr>
+            <tr>
+            {% for panelist in group.panelists %}
+                {% if panelist != group.chairman %}
+                    <td  class="border0 center">
+                        (E-Signed by {{panelist.full_name}})
+                    </td>
+                {% endif %}
+                {% endfor %}
+            </tr>
+            <tr>
+                {% for panelist in group.panelists %}
+                    {% if panelist != group.chairman %}
+                        <th class="border0">
+                            <h1 style="margin-bottom: 0;">{{panelist.full_name}}</h1>
+                            <hr width="40%" style="margin: 0;">
+                            <p style="margin: 0; font-weight:normal;">MEMBER</p>
+                        </th>
+                    {% endif %}
+                {% endfor %}
+            </tr>
+        </table>
+        <br>
+
+        
+
+        <br>
+        <br>
+        
+        <table class="border0">
+            <tr>
+                <td class="border0 center">
+                    <h1>{% if thesis.program.code == 'CS' %} 
+                        {{'Prof. Arne R. Bana'}} 
+                    {% elif thesis.program.code == 'IT' %} 
+                        {{'Prof. Edmon L. Torres'}} 
+                    {% elif thesis.program.code == 'GD' or thesis.program.code == 'DA' %} 
+                        {{'Prof. Ma. Ymelda C. Batalla'}} 
+                    {% endif %}</h1>
+                </td>
+                <td class="border0 center">
+                    <h1>Prof. Ma. Teresa F. Borebor</h1>
+                </td>
+            </tr>
+            <tr>
+                <td class="border0 center">
+                    <h1>Department Chair</h1>
+                </td>
+                <td class="border0 center">
+                    <h1>Dean, CCSS</h1>
+                </td>
+            </tr>
+        </table>
+    </div>
+    
+    <pdf:nextpage /> 
+
+    <!-- 
+
+        revision list
+
+     -->
+
+    <div class="page">
+        <h1 class="h0 center">REVISION LIST</h1>
+        <h1 class="center">UNIVERSITY OF THE EAST - MANILA</h1>
+        <h1 class="center">COLLEGE OF COMPUTER STUDIES AND SYSTEMS</h1>
+        
+        <br>
+
+        <h1>TOPIC PROPOSAL</h1>
+        <h1 class="ind">{{thesis.title}}</h1>
+
+        <br>
+
+        <h1>PROPONENTS</h1>
+        {% for proponent in thesis.proponents %}
+                <p class="ind">{{proponent.full_name}}</p>
+        {% endfor %}
+
+        <br>
+
+        <h1>Comments/Items to be revised: </h1>
+        
+        {% for panelist, revision in revision_list.items() %}
+        <h2 class="ind">{{panelist.full_name}}</h2>
+        <p style="text-indent: 75px;">{{revision.comment}}</p>
+        {% endfor %}
+        
+        
+        <br>
+        <br>
+
+        <h1>Undertakings:</h1>
+
+        <p class="ind">We, the student proponents acknowledge that the Chairman of the Panelists carefully explained the items stipulated here. We agree to comply with the revisions to be incorporated in the next phase of our Project and to be presented in the subsequent Defense session.</p>
+
+        <table class="border0">
+            <tr>
+                <th class="border0 left">
+                    Signed
+                </th>
+                <th class="border0 left">
+                    <u>Agreement to the Revision List items</u>
+                </th>
+            </tr>
+            {% for proponent in thesis.proponents %}
+                <tr>
+                    <td class="border0">{{proponent.full_name}}</td>
+                    <td class="border0">YES/NO</td>
+                </tr>
+            {% endfor %}
+        </table>
+
+    </div>
+
+
+    <pdf:nexttemplate name="landscape" />
+    <pdf:nextpage /> 
+
+    <!-- 
+    
+        quali 
+    
+    -->
+    <div class="page">
+        <div class="center">
+            <h1 class="my-0 h0">UNIVERSITY OF THE EAST - MANILA</h1>
+            <h1 class="my-0 h0">College of Computer Studies and Systems</h1>
+            <h1 class="my-0 h0">THESIS PROJECT DEFENSE RATING SHEETS FOR CCS 4990/CPD 4990/CCS 3102/CEM 3102/CMR 1101</h1>
+            <h1 class="left h0">TITLE OF THESIS: {{thesis.title}}</h1>
+            <hr>
+        </div>
+
+        <div>
+            <h1 class="h0">QUALITATIVE RATING</h1>
+            <p class="ind my-0">
+                The qualitative rating aims to determine the overall assessment of the thesis/software project (herein referred to as a project) of the students. Panel members have to deliberate which of the remarks below should be given. They must choose ONLY ONE remark. The project should be qualitatively assessed using the same criteria of the Quantitative Rating.
+            </p>
+            
+            <br>
+            
+            <div style="margin-left: 50px;">
+                <h1 class="my-0">[ {{ '✓' if thesis.qualitative_rating == 'PASSED' else '' }} ] PASSED</h1>
+                <p class="my-0 ind">
+                    - A “Passed” qualitative rating is given if the panel members perceived that the project satisfactorily met all criteria.
+                </p>
+                <br>
+                <h1 class="my-0">[ {{ '✓' if thesis.qualitative_rating == 'CONDITIONAL PASS' else '' }} ] CONDITIONAL PASS</h1>
+                <p class="my-0 ind">
+                    - This rating is a borderline between “Pass” and “Redefense” remarks. This rating may be given if the panel members viewed that 1) the project/paper needs revisions, 2) the
+                    revisions can be done within three days, and 3) there is a need to present the revisions to at least one of the panel members.
+                </p>
+                <br>
+                <h1 class="my-0">[ {{ '✓' if thesis.qualitative_rating == 'REDEFENSE' else '' }} ] REDEFENSE</h1>
+                <p class="my-0 ind">
+                    - If the following conditions are met, then the rating “Redefense” is justifiable: 1) the project/paper needs revisions, 2) the revisions require one week to comply, and 3) the
+                    panel members feel that there is a need to present the revisions to the three-man committee.
+                </p>
+                <br>
+                <h1 class="my-0">[ {{ '✓' if thesis.qualitative_rating == 'FAILED' else '' }} ] FAILED</h1>
+                <p class="my-0 ind">
+                    - The project/paper did not satisfactorily meet all of the criteria. 
+                </p>
+                <p class="my-0 ind">
+                    - For the Software Project Stage, the minimum requirements are not satisfied.
+                </p>
+            </div>
+
+            <p><b>Guide:</b></p>
+            <div style="margin-left: 50px;">
+                <ol>
+                    <li>
+                        The “Passed”, “Conditional Pass”, and “Failed” rating marks should have quantitative equivalents. Thus, the Quantitative Rating should be utilized after the Qualitative Assessment.
+                    </li>
+                    <li>
+                        A Software Project that did not meet the minimum requirements means that the Functionality, Completeness, and Reliability of the software can no longer be assessed. Hence, a “Failed”
+                    mark should be given.
+                    </li>
+                    <li>
+                        Exhaustive comments/suggestions/recommendations SHOULD be written in the Revision Lists.
+                    </li>
+                    <li>
+                        Individual Rating is utilized only if the students have a qualitative rating of “Passed” or “Conditional Passed”.
+                    </li>
+                    <li>
+                        Ensure that the Qualitative and Quantitative Ratings corroborate each other.
+                    </li>
+                </ol>
+            </div>
+        </div>
+
+        <br>
+        <br>
+
+        <table class="border0">
+            <tr>
+                {% for panelist in group.panelists %}
+                <td  class="border0 center">
+                    (E-Signed by {{panelist.full_name}})
+                </td>
+                {% endfor %}
+            </tr>
+            <tr>
+                {% for panelist in group.panelists %}
+                    <th class="border0">
+                        <h1 style="margin-bottom: 0;">{{panelist.full_name}}</h1>
+                        <hr width="40%" style="margin: 0;">
+                        <p style="margin: 0; font-weight:normal;">{{ 'CHAIRMAN' if panelist.full_name == group.chairman.full_name else 'MEMBER'}}</p>
+                    </th>
+                {% endfor %}
+            </tr>
+        </table>
+    </div>
+
+    
+    
+    {% for panelist in group.panelists %}
+        <!-- quanti -->
+        
+        <!-- developed thesis -->
+        {% if thesis.quantitative_rating_developed_id %}
+        <pdf:nextpage /> 
+        <div class="page">
+            <h1>QUANTITATIVE RATING FOR {{thesis.program.name}} DEVELOPED THESIS PROJECT - {{ panelist.full_name }}</h1>
+            <table>
+                <tr>
+                    <th>
+                        CRITERIA
+                    </th>
+                    
+                    {% for i in range(thesis.developed_thesis_rating.max_grade) %}
+                    <th>
+                        {{loop.revindex}}
+                    </th>
+                    {% endfor %}
+                    <th rowspan="{{ thesis.developed_thesis_rating.criteria.count() + 1 }}" colspan="2">
+                        
+                        <h1>LEGEND:</h1>
+                        <table class="border0">
+                            <tr>
+                                <th class="border0">
+                                    PTS
+                                </th>
+                                <th class="border0">
+                                    GRADE
+                                </th>
+                                <th class="border0">
+                                    EQUIVALENT
+                                </th>
+                            </tr>
+                            {##}
+                            {% for k, v in dev_legend if k > 11 %}
+                                <tr>
+                                    <td class="border0">
+                                        {{ '<=12' if k == 12 else k}}
+                                    </td>
+                                    <td class="border0">
+                                        {{ '74-60' if v.grade == 74 else v.grade}}
+                                    </td>
+                                    <td class="border0">
+                                        {{v.equivalent}}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+
+                            <tr>
+                                <td>TOTAL RAW SCORE</td>
+                                <td colspan="2">{{ developed_thesis[panelist]["total"] }}</td>
+                            </tr>
+
+                            <tr>
+                                <td>GRADE</td>
+                                <td colspan="2">{{developed_thesis[panelist]["legend"]["grade"] }}</td>
+                            </tr>
+
+                            <tr>
+                                <td>EQUIVALENT</td>
+                                <td colspan="2">{{developed_thesis[panelist]["legend"]["equivalent"]}}</td>
+                            </tr>
+
+                            <tr>
+                                <td>WEIGHTED EQUIVALENT (PERCENT)</td>
+                                <td colspan="2">{{developed_thesis[panelist]["weighted"]}}</td>
+                            </tr>
+                        </table>
+                                
+                    </th>
+                </tr>
+
+                {% for criteria in thesis.developed_thesis_rating.criteria %}
+                <tr>
+                    <td>
+                        <h5 class="center">{{criteria.name}}</h5>
+                        <small>
+                            <p>
+                                {{ criteria.description if criteria.description else ''}}
+                            </p>
+                        </small>
+                    </td>
+
+                    {% for i in range(thesis.developed_thesis_rating.max_grade) %}
+                        {% set rating = criteria.ratings.filter_by(rate=loop.revindex).first() %}
+
+                        <td class="{{ 'highlight' if rating.rate == developed_thesis[panelist]['grades'].grades.filter_by(quantitative_criteria_id=criteria.id).first().grade else '' }}">
+                            
+                            <small>
+                                <p>
+                                    {{ rating.description if rating.description else ''}}
+                                </p>
+                            </small>
+                            
+                        </td>
+                    {% endfor %}
+                    
+                </tr>
+                {% endfor %}
+            </table>
+
+            <br>
+            <p style="text-align: right;">
+                <span>(E-signed by {{ panelist.full_name }})</span>
+            </p>
+            <p style="text-align: right;">
+                <span><b>SIGNATURE</b></span>
+            </p>
+        </div>
+
+        {% endif %}
+
+        <!-- manuscript -->
+        
+
+        {% if thesis.quantitative_rating_id %}
+        <pdf:nextpage /> 
+        <div class="page">
+            <h1>QUANTITATIVE RATING FOR {{thesis.program.name}} MANUSCRIPT - {{ panelist.full_name }}</h1>
+            <table>
+                <tr>
+                    <th>
+                        CRITERIA
+                    </th>
+                    
+                    {% for i in range(thesis.manuscript_rating.max_grade) %}
+                    <th>
+                        {{loop.revindex}}
+                    </th>
+                    {% endfor %}
+                    <th rowspan="{{ thesis.manuscript_rating.criteria.count() + 1 }}" colspan="2">
+                        
+                        <h1>LEGEND:</h1>
+                        <table class="border0">
+                            <tr>
+                                <th class="border0">
+                                    PTS
+                                </th>
+                                <th class="border0">
+                                    GRADE
+                                </th>
+                                <th class="border0">
+                                    EQUIVALENT
+                                </th>
+                            </tr>
+                            {##}
+                            {% for k, v in manu_legend if k > 11 %}
+                                <tr>
+                                    <td class="border0">
+                                        {{ '<=12' if k == 12 else k}}
+                                    </td>
+                                    <td class="border0">
+                                        {{ '74-60' if v.grade == 74 else v.grade}}
+                                    </td>
+                                    <td class="border0">
+                                        {{v.equivalent}}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+
+                            <tr>
+                                <td>TOTAL RAW SCORE</td>
+                                <td colspan="2">{{ manuscript[panelist]["total"] }}</td>
+                            </tr>
+
+                            <tr>
+                                <td>GRADE</td>
+                                <td colspan="2">{{manuscript[panelist]["legend"]["grade"] }}</td>
+                            </tr>
+
+                            <tr>
+                                <td>EQUIVALENT</td>
+                                <td colspan="2">{{manuscript[panelist]["legend"]["equivalent"]}}</td>
+                            </tr>
+
+                            <tr>
+                                <td>WEIGHTED EQUIVALENT (PERCENT)</td>
+                                <td colspan="2">{{manuscript[panelist]["weighted"]}}</td>
+                            </tr>
+                        </table>
+                                
+                    </th>
+                </tr>
+
+                {% for criteria in thesis.manuscript_rating.criteria %}
+                <tr>
+                    <td>
+                        <h5 class="center">{{criteria.name}}</h5>
+                        <small>
+                            <p>
+                                {{ criteria.description if criteria.description else ''}}
+                            </p>
+                        </small>
+                    </td>
+
+                    {% for i in range(thesis.manuscript_rating.max_grade) %}
+                        {% set rating = criteria.ratings.filter_by(rate=loop.revindex).first() %}
+
+                        <td class="{{ 'highlight' if rating.rate == manuscript[panelist]['grades'].grades.filter_by(quantitative_criteria_id=criteria.id).first().grade else '' }}">
+                            
+                            <small>
+                                <p>
+                                    {{ rating.description if rating.description else ''}}
+                                </p>
+                            </small>
+                            
+                        </td>
+                    {% endfor %}
+                    
+                </tr>
+                {% endfor %}
+            </table>
+            <br>
+            <p style="text-align: right;">
+                <span>(E-signed by {{ panelist.full_name }})</span>
+            </p>
+            <p style="text-align: right;">
+                <span><b>SIGNATURE</b></span>
+            </p>
+        </div>
+
+        {% endif %}
+        
+
+        <!-- individual rating -->
+        <pdf:nextpage /> 
+
+        <div class="page">
+            <h1>INDIVIDUAL RATING - {{panelist.full_name}}</h1>
+            <p class="ind">Rate the students on the following criteria using the scale:<strong> 1 – Poor 2 – Below average 3 – Average 4 – Good 5 – Very Good</strong></p>
+            
+            <table class="border">
+                <tr>
+                    <th>
+                        CRITERIA
+                    </th>
+                    {% for k, v in individual_ratings[panelist].items()|sort(attribute='0') %}
+                    <th>{{ k }}</th>
+                    {% endfor %}
+                    <th colspan="2" rowspan="8">
+                        <h1>LEGEND:</h1>
+                        <table class="border0">
+                            <tr>
+                                <th class="border0">
+                                    PTS
+                                </th>
+                                <th class="border0">
+                                    GRADE
+                                </th>
+                                <th class="border0">
+                                    EQUIVALENT
+                                </th>
+                            </tr>
+
+                            {% for k, v in legend_25 if k > 11 %}
+                                <tr>
+                                    <td class="border0">
+                                        {{ '<=12' if k == 12 else k}}
+                                    </td>
+                                    <td class="border0">
+                                        {{ '74-60' if k == 12 else v.grade}}
+                                    </td>
+                                    <td class="border0">
+                                        {{v.equivalent}}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+
+                        </table>
+                    </th>
+                </tr>
+                
+                <!-- oral presentation -->
+                <tr>
+                    <td>
+                        <h5 class="center">ORAL PRESENTATION</h5>
+                        <small>
+                            <p>
+                                For his assigned part, the student
+                                used the presentation resources
+                                as a guide to provide an
+                                exhaustive explanation, while
+                                keeping the
+                                panel members' attention
+                                engaged.
+                            </p>
+                        </small>
+                    </td>
+                    {% for k, v in individual_ratings[panelist].items()|sort(attribute='0') %}
+                        <td class="center" style="font-size: 1.5em; font-weight:bold;">{{ v['grades'].respectful_response }}</td>
+                    {% endfor %}                    
+                </tr>
+
+                <!-- comuncaiton skills -->
+                <tr>
+                    <td>
+                        <h5 class="center">COMMUNICATION SKILLS</h5>
+                        <small>
+                            <p>
+                                The student conveyed his/her
+                                ideas clearly, and with a pleasant
+                                tone.
+                            </p>
+                        </small>
+                    </td>
+                    {% for k, v in individual_ratings[panelist].items()|sort(attribute='0') %}
+                        <td class="center" style="font-size: 1.5em; font-weight:bold;">{{ v['grades'].communication_skills }}</td>
+                    {% endfor %}
+                </tr>
+
+                <!-- INTELLIGENT RESPONSE -->
+                <tr>
+                    <td>
+                        <h5 class="center">INTELLIGENT RESPONSE</h5>
+                        <small>
+                            <p>
+                                The student exhibited mastery of
+                                the body of work when answering
+                                questions.
+                            </p>
+                        </small>
+                    </td>
+                    {% for k, v in individual_ratings[panelist].items()|sort(attribute='0') %}
+                        <td class="center" style="font-size: 1.5em; font-weight:bold;">{{ v['grades'].intelligent_response }}</td>
+                    {% endfor %}
+                </tr>
+
+                <!-- CONFIDENCE -->
+                <tr>
+                    <td>
+                        <h5 class="center">CONFIDENCE</h5>
+                        <small>
+                            <p>
+                                The student demonstrated poise
+                                even under pressure. He/she
+                                interacts in a polite and
+                                considerate manner.
+                            </p>
+                        </small>
+                    </td>
+                    {% for k, v in individual_ratings[panelist].items()|sort(attribute='0') %}
+                        <td class="center" style="font-size: 1.5em; font-weight:bold;">{{ v['grades'].confidence }}</td>
+                    {% endfor %}
+                </tr>
+
+                <!-- APPREANCE -->
+                <tr>
+                    <td>
+                        <h5 class="center">APPREANCE</h5>
+                        <small>
+                            <p>
+                                The student has dressed
+                                appropriately. He/she possesses
+                                an engaging personality.
+                            </p>
+                        </small>
+                    </td>
+                    {% for k, v in individual_ratings[panelist].items()|sort(attribute='0') %}
+                        <td class="center" style="font-size: 1.5em; font-weight:bold;">{{ v['grades'].attire }}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <th>TOTAL RAW SCORE</th>
+                    {% for k, v in individual_ratings[panelist].items()|sort(attribute='0') %}
+                        <td class="center" style="font-size: 1.5em; font-weight:bold;">{{ v['total'] }}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <th>GRADE EQUIVALENT</th>
+                    {% for k, v in individual_ratings[panelist].items()|sort(attribute='0') %}
+                        <td class="center" style="font-size: 1.5em; font-weight:bold;"> {{ v['legend']['grade'] }} ({{v['legend']['equivalent'] }}) </td>
+                    {% endfor %}
+                </tr>
+            </table>
+            <br>
+            <p style="text-align: right;">
+                <span>(E-signed by {{ panelist.full_name }})</span>
+            </p>
+            <p style="text-align: right;">
+                <span><b>SIGNATURE</b></span>
+            </p>
+        </div>
+        
+    {% endfor %}
+  
+</body>

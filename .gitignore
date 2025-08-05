@@ -1,0 +1,13 @@
+node_modules
+scss
+.vscode
+package-lock.json
+script.py
+.env
+**/*pycache*
+thesis_archiving/static/thesis_attachments
+Pipfile
+venv.zip
+requirements-old.txt
+venv
+instance

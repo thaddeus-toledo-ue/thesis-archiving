@@ -1,0 +1,31 @@
+{% extends "user/authenticate_base.html" %}
+
+{% block form %}
+
+	<img src="{{ url_for('static', filename='ccss.png') }}" width="100" class="d-block mx-auto">
+	<p class="text-center mb-4">CCSS Thesis Archiving</p>
+
+	<form class="row" method="POST" action="">
+		{% include "components/csrf_token.html" %}
+		
+		<!-- username -->
+		<div class="mb-3">
+			<label class="form-label h6">Username</label>
+			{{ field("text", "username", result, request.form["username"]) }}
+		</div>
+		
+		<!-- pw -->
+		<div class="mb-3">
+			<label class="form-label h6">Password</label>
+			{{ field("password", "password", result) }}
+			<a href="{{ url_for('user.password_reset_request') }}" class="link-primary" style="text-decoration: none;"><small>Forgot your password?</small></a>
+		</div>
+
+		<!-- submit -->
+		<div class="d-grid gap-2">
+			<button type="submit" class="btn btn-sm btn-ueccss">Sign in</button>
+			<small>Don't have an account? <a href="https://www.facebook.com/CCSSRnD/" class="link-primary" style="text-decoration: none;" target="_blank">Contact R&D.</a></small>
+		</div>
+	</form>
+
+{% endblock %}
